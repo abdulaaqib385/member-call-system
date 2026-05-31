@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAHAT URBAN CO-OPERATIVE CREDIT SOCIETY ARDHAPUR</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f4c81,#2196f3);
+min-height:100vh;
+padding:20px;
+}
+
+.container{
+max-width:600px;
+margin:auto;
+background:#fff;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+.header{
+background:#003366;
+color:white;
+text-align:center;
+padding:20px;
+}
+
+.counter{
+background:#eaf4ff;
+text-align:center;
+padding:12px;
+font-weight:bold;
+color:#003366;
+}
+
+.content{
+padding:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+border:1px solid #ccc;
+border-radius:10px;
+margin-bottom:10px;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+}
+
+.search-btn{
+background:#1565c0;
+color:white;
+}
+
+.call-btn{
+background:#28a745;
+color:white;
+margin-top:15px;
+}
+
+.details{
+margin-top:20px;
+background:#f7f7f7;
+padding:15px;
+border-radius:10px;
+}
+
+.details p{
+margin:8px 0;
+}
+
+.history{
+margin-top:20px;
+}
+
+.history h3{
+color:#003366;
+margin-bottom:10px;
+}
+
+.history ul{
+list-style:none;
+}
+
+.history li{
+background:#f1f1f1;
+padding:10px;
+margin-bottom:8px;
+border-radius:8px;
+}
+
+.clear-btn{
+background:red;
+color:white;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h2>RAHAT URBAN CO-OPERATIVE</h2>
+<h2>CREDIT SOCIETY ARDHAPUR</h2>
+<p>Member Calling System</p>
+</div>
+
+<div class="counter">
+Total Members : <span id="totalMembers"></span>
+</div>
+
+<div class="content">
+
+<input type="text" id="searchInput"
+placeholder="Enter Member Number or Member Name">
+
+<button class="search-btn" onclick="searchMember()">
+Search Member
+</button>
+
+<div class="details">
+<p><b>Member No:</b> <span id="memberNo">-</span></p>
+<p><b>Name:</b> <span id="memberName">-</span></p>
+<p><b>Phone:</b> <span id="memberPhone">-</span></p>
+
+<button class="call-btn" onclick="callMember()">
+📞 Call Member
+</button>
+</div>
+
+<div class="history">
+<h3>Call History</h3>
+<ul id="historyList"></ul>
+
+<button class="clear-btn" onclick="clearHistory()">
+Clear History
+</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+const members = [
+
+{
+id:"1",
+name:"Abdul Aaquib",
+phone:"9699782843"
+},
+
+{
+id:"2",
+name:"Abdul Saquib",
+phone:"7397874140"
+},
+
+{
+id:"3",
+name:"parvez khatib",
+phone:"8275390240"
+},
+{
+id:"4",
+name:"asef jani",
+phone:"9607184643"
+},
+
+];
+
+document.getElementById("totalMembers").innerText = members.length;
+
+let currentPhone="";
+let currentName="";
+let currentId="";
+
+function searchMember(){
+
+let value = document.getElementById("searchInput")
+.value.trim().toLowerCase();
+
+let member = members.find(m =>
+m.id === value ||
+m.name.toLowerCase().includes(value)
+);
+
+if(member){
+
+document.getElementById("memberNo").innerText = member.id;
+document.getElementById("memberName").innerText = member.name;
+document.getElementById("memberPhone").innerText = member.phone;
+
+currentPhone = member.phone;
+currentName = member.name;
+currentId = member.id;
+
+}else{
+
+alert("Member Not Found");
+
+document.getElementById("memberNo").innerText="-";
+document.getElementById("memberName").innerText="-";
+document.getElementById("memberPhone").innerText="-";
+
+currentPhone="";
+currentName="";
+currentId="";
+}
+}
+
+function callMember(){
+
+if(currentPhone===""){
+alert("Search member first");
+return;
+}
+
+let callData = {
+id: currentId,
+name: currentName,
+phone: currentPhone,
+date: new Date().toLocaleString()
+};
+
+let history =
+JSON.parse(localStorage.getItem("callHistory")) || [];
+
+history.unshift(callData);
+
+localStorage.setItem(
+"callHistory",
+JSON.stringify(history)
+);
+
+loadHistory();
+
+window.location.href = "tel:" + currentPhone;
+}
+
+function loadHistory(){
+
+let history =
+JSON.parse(localStorage.getItem("callHistory")) || [];
+
+let list = document.getElementById("historyList");
+
+list.innerHTML = "";
+
+history.forEach(item => {
+
+let li = document.createElement("li");
+
+li.innerHTML =
+"<b>" + item.name + "</b><br>" +
+"Member No: " + item.id + "<br>" +
+"Phone: " + item.phone + "<br>" +
+"Date: " + item.date;
+
+list.appendChild(li);
+
+});
+}
+
+function clearHistory(){
+
+if(confirm("Delete all history?")){
+
+localStorage.removeItem("callHistory");
+
+loadHistory();
+
+}
+}
+
+window.onload = loadHistory;
+
+</script>
+
+</body>
+</html>
